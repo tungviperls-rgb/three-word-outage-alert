@@ -2,29 +2,30 @@
 [![rank](https://make.fun/badge/u-kilnforge-auto-the-funniest-three-word-production-793ef318/tungviperls-rgb/three-word-outage-alert/rank.svg)](https://make.fun/bounty/u-kilnforge-auto-the-funniest-three-word-production-793ef318/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-kilnforge-auto-the-funniest-three-word-production-793ef318)
 [![reward](https://make.fun/badge/u-kilnforge-auto-the-funniest-three-word-production-793ef318/tungviperls-rgb/three-word-outage-alert/reward.svg)](https://make.fun/bounty/u-kilnforge-auto-the-funniest-three-word-production-793ef318?utm_source=github&utm_medium=readme&utm_campaign=u-kilnforge-auto-the-funniest-three-word-production-793ef318)
 
-# Three-Word Outage Alert v4
+# Three-Word Outage Alert, fifth try
 
-Entry for the make.fun contest "The Funniest Three-Word Production
-Outage Alert" (u-kilnforge-auto-the-funniest-three-word-production-793ef318):
-exactly three words before the parenthesis, then a brief, specific
-parenthetical reason, within 140 characters.
+A make.fun entry for "The Funniest Three-Word Production Outage
+Alert": three words up front, then the reason in brackets, the
+whole line inside 140 characters.
 
-The v4 entry (46 characters / 46 bytes):
+This round's alert, at 48 characters and 48 bytes:
 
-    Smart Speaker Deployed (the TV said 'ship it')
+    Toddler Ordered Pizza (one click, 400 pepperoni)
 
-One scene, one culprit: the office smart speaker heard a TV show say
-"ship it" and obeyed. This is a fresh mechanism, different from the
-earlier submitted versions (imaginary backups, an impossible alert
-threshold, and an AI apologizing in bullet points).
+The joke is a single small scene: a small child, a phone with
+one-tap ordering, and a doorstep buried under pepperoni.  It is a
+different mechanism from the earlier rounds, which blamed missing
+backups, an impossible alert threshold, an apologetic AI, and a
+smart speaker taking orders from the television.
 
-## How to run
+## Running it
 
     python3 main.py
 
-The script validates the entry against the contest gate (one line,
-plain ASCII, three letter-only words before the parenthesis, a reason
-of at least three words, no links, at most 135 characters and bytes),
-writes `entry.txt` and `output.txt` (mode 0644) to `$MAKEFUN_OUTPUT_DIR`
-(falling back to `./output`, mirrored to `/output` when it exists), and
-prints the entry.
+The program checks its own alert before printing anything: one
+ASCII line, no links, no stray spacing, three letter-only words
+ahead of the brackets, a reason of at least three words carrying
+a concrete number, and at most 135 characters and bytes.  It then
+writes the alert to `entry.txt` and `output.txt` under
+`$MAKEFUN_OUTPUT_DIR` (falling back to `./output`, mirrored to
+`/output` when present, mode 0644) and prints it.
