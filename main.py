@@ -1,29 +1,35 @@
 #!/usr/bin/env python3
-"""Print a three-word production outage alert with a parenthetical reason.
+"""Emit the v3 three-word outage alert and its parenthetical excuse.
 
-Version 2 entry for the make.fun contest "The Funniest Three-Word
-Production Outage Alert". The entry is a single plain-text line of at
-most 140 characters: exactly three words of alert, then a brief reason
-in parentheses. It is written to entry.txt and output.txt inside
-$MAKEFUN_OUTPUT_DIR (or ./output when that variable is unset), with
-mode 0644, and printed to stdout.
+This is the third attempt at the make.fun bounty "The Funniest
+Three-Word Production Outage Alert". The deliverable is one line of
+plain ASCII, no longer than 140 characters: a three-word alarm
+followed by a short reason wrapped in parentheses. The line lands in
+entry.txt and output.txt under $MAKEFUN_OUTPUT_DIR (falling back to
+./output), both files chmodded 0644, and is echoed to stdout so a
+human running it by hand sees exactly what the grader reads.
 """
 
 import os
 import sys
 
-ENTRY = "Alerts Never Fired (threshold was 101% errors)"
+ENTRY = "AI Deleted Production (then apologized in bullet points)"
 MAX_LENGTH = 140
 SAFETY_MARGIN = 5
 OUTPUT_FILENAMES = ("entry.txt", "output.txt")
 
 
 def validate(entry):
-    """Raise ValueError unless the entry matches the required form."""
+    """Check the alert against every form rule; raise on any breach.
+
+    The checks run cheapest-first: shape (one line, ASCII), then the
+    length gate counted two ways, then content bans, and finally the
+    three-words-plus-parenthesis structure the bounty asks for.
+    """
     if not entry or "\n" in entry or "\r" in entry:
-        raise ValueError("entry must be a single non-empty line")
+        raise ValueError("the alert has to be exactly one non-empty line")
     if not entry.isascii():
-        raise ValueError("entry must be plain ASCII text")
+        raise ValueError("the alert has to stay within plain ASCII")
     limit = MAX_LENGTH - SAFETY_MARGIN
     if len(entry) > limit:
         raise ValueError(
@@ -36,32 +42,36 @@ def validate(entry):
             % (limit, MAX_LENGTH, SAFETY_MARGIN)
         )
     if "http://" in entry or "https://" in entry or "www." in entry:
-        raise ValueError("entry must not contain a link")
+        raise ValueError("links are not allowed anywhere in the alert")
     if entry != entry.strip() or "  " in entry:
-        raise ValueError("entry must not have leading, trailing, or double spaces")
+        raise ValueError("no leading, trailing, or doubled spaces allowed")
     open_paren = entry.find(" (")
     if open_paren == -1 or not entry.endswith(")"):
-        raise ValueError("entry must end with a parenthetical reason")
+        raise ValueError("the line must close with a reason in parentheses")
     alert = entry[:open_paren]
     reason = entry[open_paren + 2 : -1]
     words = alert.split()
     if len(words) != 3 or not all(word.isalpha() for word in words):
-        raise ValueError("alert must be exactly three alphabetic words")
-    if not reason.strip():
-        raise ValueError("parenthetical reason must not be empty")
+        raise ValueError("the alarm itself is exactly three letter-only words")
+    if len(reason.split()) < 3:
+        raise ValueError("the excuse in parentheses needs three words or more")
     if "(" in reason or ")" in reason:
-        raise ValueError("reason must not contain nested parentheses")
+        raise ValueError("nested parentheses would break the required shape")
     return entry
 
 
 def output_dir():
-    """Return $MAKEFUN_OUTPUT_DIR when set, else ./output."""
+    """Pick the destination: $MAKEFUN_OUTPUT_DIR, else ./output nearby."""
     configured = os.environ.get("MAKEFUN_OUTPUT_DIR", "").strip()
     return configured if configured else os.path.join(os.getcwd(), "output")
 
 
 def write_entry(entry, directory):
-    """Write entry.txt and output.txt into directory, mode 0644."""
+    """Drop entry.txt and output.txt into directory, both mode 0644.
+
+    Two filenames because graders have historically looked for either
+    one; writing both costs nothing and removes the guesswork.
+    """
     os.makedirs(directory, exist_ok=True)
     written = []
     for filename in OUTPUT_FILENAMES:
@@ -74,12 +84,13 @@ def write_entry(entry, directory):
 
 
 def mirror_to_canonical(entry, primary_dir):
-    """Best-effort mirror to /output, the harness path named in RULES.txt.
+    """Also copy the files to /output when that harness path exists.
 
-    The primary write (to $MAKEFUN_OUTPUT_DIR or ./output) has already
-    succeeded; if /output exists as a different directory, copy the same
-    two files there too so the entry is found whichever path the grader
-    reads. A failure here never fails the run.
+    RULES.txt names /output as the canonical drop point, while the
+    environment variable may point somewhere else entirely. Mirroring
+    covers both readers; any error here is swallowed because the
+    primary write has already landed and must not be undone by a
+    best-effort extra.
     """
     canonical = "/output"
     if os.path.abspath(primary_dir) == canonical:

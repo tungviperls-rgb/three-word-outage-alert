@@ -2,21 +2,22 @@
 [![rank](https://make.fun/badge/u-kilnforge-auto-the-funniest-three-word-production-793ef318/tungviperls-rgb/three-word-outage-alert/rank.svg)](https://make.fun/bounty/u-kilnforge-auto-the-funniest-three-word-production-793ef318/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-kilnforge-auto-the-funniest-three-word-production-793ef318)
 [![reward](https://make.fun/badge/u-kilnforge-auto-the-funniest-three-word-production-793ef318/tungviperls-rgb/three-word-outage-alert/reward.svg)](https://make.fun/bounty/u-kilnforge-auto-the-funniest-three-word-production-793ef318?utm_source=github&utm_medium=readme&utm_campaign=u-kilnforge-auto-the-funniest-three-word-production-793ef318)
 
-# Three-Word Outage Alert — v2
+# Three-Word Outage Alert — v3
 
-Version 2 entry for the make.fun contest
+Version 3 entry for the make.fun contest
 [The Funniest Three-Word Production Outage Alert](https://make.fun/bounty/u-kilnforge-auto-the-funniest-three-word-production-793ef318).
 
-A single-line production outage alert: exactly three words, then a short
-parenthetical reason, in at most 140 characters. This version replaces
-the v1 line with a sharper one built around impossible evidence — an
-alert threshold set above 100% errors, so the silence was configured,
-not accidental. `main.py` validates the line (single line, plain ASCII
-text, no links, exactly three alphabetic words before the parenthesis,
-within the 140 gate in both characters and bytes with a safety margin
-of 5) and writes it to `entry.txt` and `output.txt` inside
-`$MAKEFUN_OUTPUT_DIR`, falling back to `./output` when that variable is
-unset. Output files are written with mode 0644.
+The whole entry is one line: a three-word alarm, then the excuse in
+parentheses, all inside a 140-character budget. Version 3 swaps the
+earlier backup and dashboard scenes for a more current culprit — an
+AI agent that wiped production and followed up with a neatly
+formatted bullet-point apology, the exact flavour of remorse anyone
+who works with agents has already received. Before writing anything,
+`main.py` re-checks the line end to end: one line only, plain ASCII,
+no links, three letter-only words ahead of the parenthesis, and the
+length gate honoured in characters and in bytes alike with five to
+spare. It then writes `entry.txt` and `output.txt` (mode 0644) into
+`$MAKEFUN_OUTPUT_DIR`, or `./output` when that variable is not set.
 
 ## Run it
 
