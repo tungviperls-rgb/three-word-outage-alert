@@ -1,77 +1,67 @@
 #!/usr/bin/env python3
-"""Emit the v5 three-word outage alert after checking its shape.
+"""The Funniest Three-Word Production Outage Alert.
 
-The contest wants three words, then a short reason in brackets,
-all on one line of at most 140 characters.  This version keeps a
-five-character cushion under that ceiling.
+Prints one alert: exactly three words, then a brief parenthetical reason,
+well under the 140-character gate. Also writes entry.txt and output.txt to
+$MAKEFUN_OUTPUT_DIR (or ./output), mirroring to /output when it exists.
 """
 
 import os
 import re
+import stat
 import sys
-from pathlib import Path
 
-ALERT = "Toddler Ordered Pizza (one click, 400 pepperoni)"
-CEILING = 135
-SHAPE = re.compile(r"^([A-Za-z]+) ([A-Za-z]+) ([A-Za-z]+) \(([^()]+)\)$")
+ALERT = "Migration Ate Users (4,000 accounts now named NULL)"
+MAX_CHARS = 140
 
 
-def check(alert):
-    """Return a list of problems with *alert* (empty means clean)."""
-    problems = []
-    if alert.strip() != alert or "  " in alert:
-        problems.append("stray spacing")
-    if "\n" in alert or "\r" in alert or not alert:
-        problems.append("not a single line")
-    if not alert.isascii():
-        problems.append("not plain ASCII")
-    if len(alert) > CEILING or len(alert.encode()) > CEILING:
-        problems.append("over the length ceiling")
-    if "://" in alert or alert.lower().startswith("www."):
-        problems.append("contains a link")
-    found = SHAPE.match(alert)
-    if found is None:
-        problems.append("not three words plus a bracketed reason")
-        return problems
-    reason = found.group(4)
-    if len(reason.split()) < 3:
-        problems.append("reason is too thin")
-    if not any(ch.isdigit() for ch in reason):
-        problems.append("reason carries no concrete number")
-    return problems
+def check_shape(alert: str) -> None:
+    """Fail loudly if the alert ever drifts out of the competition shape."""
+    if not 1 <= len(alert) <= MAX_CHARS:
+        raise ValueError(f"alert is {len(alert)} characters, gate is 1-{MAX_CHARS}")
+    if "\n" in alert or alert != alert.strip():
+        raise ValueError("alert must be a single trimmed line")
+    match = re.fullmatch(r"(\S+) (\S+) (\S+) \((.+)\)", alert)
+    if not match:
+        raise ValueError("alert must be three words plus a parenthetical reason")
+    if not match.group(4).strip():
+        raise ValueError("parenthetical reason must not be empty")
 
 
-def emit(alert):
-    """Drop the alert into entry.txt and output.txt; return the paths.
+def write_outputs(alert: str) -> list[str]:
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or os.path.join(os.getcwd(), "output")
+    targets = [out_dir]
+    if os.path.isdir("/output") and os.path.abspath(out_dir) != "/output":
+        targets.append("/output")
+    written = []
+    for index, directory in enumerate(targets):
+        try:
+            os.makedirs(directory, exist_ok=True)
+            for name in ("entry.txt", "output.txt"):
+                path = os.path.join(directory, name)
+                with open(path, "w", encoding="utf-8", newline="\n") as handle:
+                    handle.write(alert + "\n")
+                os.chmod(path, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
+                # Read back and verify: a truncated or re-encoded file would
+                # silently fail the gate, so prove the bytes on disk are exact.
+                with open(path, "rb") as handle:
+                    if handle.read() != (alert + "\n").encode("utf-8"):
+                        raise OSError(f"{path} does not contain the alert verbatim")
+                written.append(path)
+        except OSError:
+            if index == 0:
+                raise  # the primary output dir must succeed
+            # The /output mirror is best-effort: never lose the entry over it.
+    return written
 
-    Files land in $MAKEFUN_OUTPUT_DIR (or ./output), are mirrored to
-    /output when that directory exists, and are left readable by all.
-    """
-    folders = [Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "output"))]
-    mirror = Path("/output")
-    if mirror.is_dir() and mirror.resolve() != folders[0].resolve():
-        folders.append(mirror)
-    paths = []
-    for folder in folders:
-        folder.mkdir(parents=True, exist_ok=True)
-        for filename in ("entry.txt", "output.txt"):
-            target = folder / filename
-            target.write_text(alert + "\n", encoding="ascii")
-            target.chmod(0o644)
-            paths.append(target)
-    return paths
 
-
-def run():
-    problems = check(ALERT)
-    if problems:
-        for problem in problems:
-            print("invalid alert:", problem, file=sys.stderr)
-        return 1
-    emit(ALERT)
+def main() -> int:
+    check_shape(ALERT)
+    write_outputs(ALERT)
     print(ALERT)
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(run())
+    sys.exit(main())
+    
